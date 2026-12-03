@@ -1,11 +1,12 @@
-Meeting Minutes - November 30, 2026 (Monday 6:30pm, TA meeting and presentation run-through)
+Meeting Minutes - November 30, 2026 (Monday 6:30pm)
 
-Attendees: TODO (check names before committing)
+Attendees: Nathan Novankham, Nate Koo, Marcus Feist, Lucas Lopes
+Absent: Krishiv Singh
 
 What we did
-- Retested the whole app after Thanksgiving break: login, courses, assignments, study log,
-  semester totals, AI task breakdown, Canvas sync, and the deadline pages.
-- Ran the automated tests: 36 passing, 1 failing (the /database test that does not log in).
+- Discussed plans for finishing the project before the final presentation on December 3.
+- Reviewed what still works and what is left: Canvas sync, the AI task breakdown, the deadline
+  pages, the slides and the project report.
 
 Decisions made
 - Canvas: CU Boulder does not let students create Canvas access tokens, so the app uses a demo
