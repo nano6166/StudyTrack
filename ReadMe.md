@@ -13,8 +13,11 @@ StudyTrack is a web application for CU Boulder students. Users add their courses
 ## Technology Stack
 
 - Node.js with Express (application server)
-- Handlebars (views)
-- PostgreSQL (database)
+- HTML, Bootstrap 5 and JavaScript (pages)
+- PostgreSQL with pg-promise (database)
+- express-session and bcrypt (login)
+- Google Gemini API (AI task breakdown)
+- Canvas REST API (course import)
 - Docker Compose (containers)
 - Mocha and Chai (tests)
 - Render (deployment)
@@ -51,6 +54,23 @@ To rebuild the database from scratch after `create.sql` changes (this erases loc
 docker compose down --volumes
 docker compose up
 ```
+
+## Optional Features: AI Task Breakdown and Canvas Sync
+
+Both features read their settings from `ProjectSourceCode/.env`. Restart with `docker compose down` and `docker compose up` after changing it.
+
+**AI task breakdown (Google Gemini):**
+
+1. Create a free API key at https://aistudio.google.com/apikey.
+2. Add `GEMINI_API_KEY=<your key>` to `.env`.
+3. Add an assignment with a due date, open "Break into smaller tasks", and click "Generate with AI".
+
+The app uses `gemini-3.5-flash-lite`, with `gemini-flash-lite-latest` as a backup when the first model is busy. Set `GEMINI_MODEL` in `.env` to use another model. The prompts and replies used to build this feature are in `MilestoneSubmissions/genAI_usage_extra_credit.txt`.
+
+**Canvas sync:**
+
+- With a real Canvas access token: open Settings on the My courses page, save the token, then click "Sync with Canvas". The token is stored encrypted.
+- CU Boulder does not let students create tokens, so for demos add `CANVAS_DEMO=true` to `.env`. Any token text then works, and Sync imports sample courses and assignments.
 
 ## Running the Tests
 

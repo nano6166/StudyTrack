@@ -1,0 +1,131 @@
+StudyTrack - GenAI Usage for Extra Credit 3 (Responsible GenAI Integration)
+Team 013-3 (The Enchanters). Feature owner: Nathan Novankham (nano6166). Issue #23 (and #19 for checking tasks off).
+
+======================================================================
+1. THE AI FEATURE
+======================================================================
+Name: "Break into smaller tasks" (AI task breakdown)
+Where: each assignment on a course page has a "Break into smaller tasks" link. It opens
+       /pages/tasks/tasks.html?assignment=<id>, which has a "Generate with AI" button.
+What it does: the assignment's title, details, course and due date are sent to Google Gemini.
+       Gemini returns 3 to 8 short steps, each with a suggested finish date between today and the
+       due date. The steps are saved in the tasks table and shown as a checklist with a progress bar.
+       Generating again replaces the old list.
+User flow (input -> AI output): user adds an assignment with a due date -> clicks "Break into
+       smaller tasks" -> clicks "Generate with AI" -> sees the checklist -> ticks steps off as they work.
+Why it helps: large assignments are easier to start when they are split into dated steps, and the
+       dates fit the real due date stored in StudyTrack.
+
+Model and API: Google Gemini API, model gemini-3.5-flash-lite, with gemini-flash-lite-latest as a backup when it is busy (free tier; set GEMINI_MODEL in .env to use another), called from the server only.
+Code: ProjectSourceCode/src/ai/breakdown.js (prompt, API call, cleaning the reply)
+      ProjectSourceCode/src/routes/courses.js (GET /courses/api/assignments/:id/tasks,
+      POST /courses/api/assignments/:id/tasks/generate, PATCH /courses/api/tasks/:id)
+      ProjectSourceCode/src/views/pages/tasks/ (page)
+      ProjectSourceCode/test/assignment-tasks.spec.js (7 tests; the AI call is replaced by a fake reply)
+
+Responsible use:
+- The API key is kept in ProjectSourceCode/.env (GEMINI_API_KEY), which is gitignored. It is never sent
+  to the browser.
+- The reply must be JSON. The server keeps at most 8 steps, trims text to 200 characters and moves any
+  date outside "today .. due date" back into that range. A bad reply returns a readable error (502)
+  and nothing is saved.
+- Only the assignment title, details, course code and due date are sent. No usernames or passwords.
+- The user can ignore, regenerate or tick off steps; the AI output is a suggestion only.
+
+======================================================================
+2. SETUP / HOW TO DEMO (also in README.md)
+======================================================================
+1. Get a free key at https://aistudio.google.com/apikey (Get API key -> Create API key).
+2. Add this line to ProjectSourceCode/.env:   GEMINI_API_KEY=<your key>
+3. From ProjectSourceCode run: docker compose down -v   then   docker compose up
+4. Open http://localhost:3000, register, add a course, add an assignment with a due date.
+5. Click "Break into smaller tasks", then "Generate with AI".
+
+======================================================================
+3. PROMPT THE APPLICATION SENDS TO GEMINI (every time "Generate with AI" is pressed)
+======================================================================
+You help a university student plan their work.
+Break the assignment below into 3 to 8 short, concrete steps, in the order the student should do them.
+Give each step a suggested date to finish it, between today and the due date (inclusive).
+Reply with JSON only, in this exact shape: {"steps":[{"text":"...","suggestedDate":"YYYY-MM-DD"}]}
+Each step's text must be under 120 characters.
+
+Course: <course code>
+Assignment: <assignment title>
+Details: <description or "(none)">
+Today: <YYYY-MM-DD>
+Due date: <YYYY-MM-DD>
+
+Settings: responseMimeType = application/json, temperature = 0.4
+
+Example runs (real replies from Gemini, copied from the tasks page)
+  Run 1 (2026-11-20): Assignment: HW2 | Details: (none) | Today: 2026-11-20 | Due date: 2026-11-10
+    1. Review the assignment requirements and set up the project repository.   by 2026-11-10
+    2. Implement the core functionality and write initial code.                 by 2026-11-10
+    3. Test the code, fix any bugs, and prepare the final submission.           by 2026-11-10
+  Run 2 (2026-11-30): Assignment: Homeowkr | Details: (none) | Today: 2026-11-30 | Due date: 2026-11-03
+    1. Review the homework problems and identify difficult concepts.            by 2026-11-03
+    2. Solve the first half of the math problems on scratch paper.              by 2026-11-03
+    3. Complete the remaining problems and format the final answers.            by 2026-11-03
+  Both test assignments were already past due, so the server moved every suggested date to the due
+  date (see cleanSteps). Both had no description, so the steps are general.
+
+======================================================================
+4. GENAI TOOLS USED TO BUILD THE FEATURE
+======================================================================
+Tool: Claude (Anthropic), used as a coding assistant in a Claude project.
+Used for: choosing the AI provider, writing breakdown.js, the tasks table, the routes, the tasks page,
+the tests, and debugging the .env / Docker setup. I placed each change in my local clone myself,
+read it, ran it, and committed and pushed it myself.
+
+Interaction log (my prompts are copied as I wrote them; Claude's responses are summarized):
+
+Prompt 1 (2026-11-12):
+  "for lab 11 I just need to complete these things sooner than later but let me do the committing too
+   one step at a time to meet the 3 commits, this is what we have left and need to be done to make
+   sure the website works"
+Response 1: Claude listed the open issues, proposed one commit per issue, and suggested #23 (AI
+   breakdown) as a feature I could own.
+
+Prompt 2:
+  "Ok I split up the work as marcus is doing 20, im doing the 23, lucas is doing 14 and nate is doing
+   16, there still needs number 4 and 18 to be done but idk if that'll affec tanything that is needed
+   let me know what is needed to communicate to the other peolple and then let me know what is needed
+   from me to complete the rest of the work and have a working site"
+Response 2: Claude gave messages for each teammate and asked me to choose an AI provider: Google
+   Gemini free tier, OpenAI, or Claude. It recommended Gemini because it has a free tier.
+
+Prompt 3 (decision): I chose "Google Gemini (free tier)".
+Response 3: Claude wrote src/ai/breakdown.js (the prompt above, the API call and cleanSteps), the
+   tasks table in create.sql, the three routes in courses.js, the tasks page, the "Break into smaller
+   tasks" link on the course page, and test/assignment-tasks.spec.js with a fake AI reply. It ran the
+   tests against Postgres (all passing) and checked the request format with a fake key, which
+   returned the expected "API key not valid" error.
+
+Prompt 4:
+  "when I did the commit 4 this happened, also where do I paste the gemini key and get it?"
+Response 4: Claude explained how to make a key in Google AI Studio, where to put GEMINI_API_KEY in
+   ProjectSourceCode/.env, and why .env must never be committed.
+
+Prompt 5 (screenshots of .env and a rebase conflict):
+Response 5: Claude found an extra space after "GEMINI_API_KEY=" and removed it, and resolved the
+   create.sql rebase conflict so both the teammate's tables and the tasks table were kept.
+
+Prompt 6 (2026-11-19, after Google retired gemini-2.5-flash):
+  "I pressed it and nothing is happening"
+Response 6: Claude read the server log (404, model no longer available), moved the app to a newer
+   model and raised the time limit, because the newer model took longer than 30 seconds.
+
+Prompt 7 (2026-11-20, log showed 503 "high demand" and more timeouts):
+  "what should I do it keeps showing up with this"
+Response 7: Claude added a helper that listed the models my key can use. From that list it
+   switched to gemini-3.5-flash-lite with gemini-flash-lite-latest as a backup, added retries for
+   busy (429/503) replies, a 45 second limit per try and clearer error messages. I tested it and
+   got steps back, then deleted the helper and committed the change myself.
+
+My own check:
+I tested the feature by hand on 2026-11-20 and 2026-11-30: the button returned steps and ticking a step
+updated the progress bar. When the due date had already passed,
+every step got the due date, which is correct for our rules but not very useful, and steps were
+general when the assignment had no description. I would show a warning for past-due assignments
+and ask the user to add details before generating.

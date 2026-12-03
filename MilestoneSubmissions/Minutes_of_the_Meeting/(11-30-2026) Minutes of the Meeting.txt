@@ -1,0 +1,32 @@
+Meeting Minutes - November 30, 2026 (Monday 6:30pm, TA meeting and presentation run-through)
+
+Attendees: TODO (check names before committing)
+
+What we did
+- Retested the whole app after Thanksgiving break: login, courses, assignments, study log,
+  semester totals, AI task breakdown, Canvas sync, and the deadline pages.
+- Ran the automated tests: 36 passing, 1 failing (the /database test that does not log in).
+
+Decisions made
+- Canvas: CU Boulder does not let students create Canvas access tokens, so the app uses a demo
+  mode with sample Canvas data (CANVAS_DEMO=true) for the presentation.
+- AI: use gemini-3.5-flash-lite with gemini-flash-lite-latest as a backup, because the larger
+  model was overloaded and timed out.
+- Navigation: add buttons on My courses for Upcoming deadlines, Deadlines by course and Course
+  deadlines, so every page can be reached in the demo.
+- Presentation: 9 slides, 10 minutes. Slide owners: Lucas tech stack, Krishiv methodology,
+  Nathan architecture and demo, Nate challenges, Marcus future enhancements.
+
+Alternatives discussed
+- Ask CU OIT for a Canvas token instead of demo data (not chosen: no time before the presentation).
+- Keep gemini-3.8-flash with a longer time limit (not chosen: still timed out and returned 503).
+- Show Lucas's study session and checklist pages in the demo (not chosen: they repeat the
+  Log study time and AI steps pages).
+
+Follow-up items (roles and responsibilities)
+- Nathan: architecture slide, drive the live demo, record a backup demo video.
+- Nate: challenges slide; fix the /database test so it logs in first.
+- Marcus: future enhancements slide; put the Render link in the README.
+- Lucas: tech stack slide with logos and star ratings.
+- Krishiv: methodology slide.
+- Everyone: peer evaluation survey and project report by Dec 4, 11:59pm.
