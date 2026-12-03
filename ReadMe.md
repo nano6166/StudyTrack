@@ -72,11 +72,3 @@ npm run check:repo
 ## Deployed Application
 
 TODO: Render link.
-
-## Running the Tests
-
-TODO: added once the tests are in `ProjectSourceCode/test`.
-
-## Deployed Application
-
-TODO: Render link.
