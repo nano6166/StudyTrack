@@ -26,5 +26,24 @@ Lucas
 
 What we need to do
 -Course page is still under development
--Finish and add semester totals page to overall application 
+-Finish and add semester totals page to overall application
 
+Decisions made
+- Pages stay as static HTML files in src/views. Each page calls the JSON routes under
+  /courses/api and /auth with fetch.
+- Each person keeps the user stories they started on the project board: Marcus login, register
+  and log out; Lucas the add assignment and deadline pages; Nate the database routes and
+  Semester totals; Nathan the courses API and the assignment routes.
+- The Lab 10 automated tests must keep passing before code is merged into main.
+
+Alternatives discussed
+- Build the pages as Handlebars templates on the server (not chosen: the pages were already
+  written as static HTML with fetch).
+- Wait for the real database routes before showing Semester totals (not chosen: Nate shows the
+  page with mock data first and then switches to real data).
+
+Follow-up items (roles and responsibilities)
+- Nate: finish the Semester totals page and connect it to the database.
+- Nathan: finish the course page (add assignment form, status, delete) and the deadlines API.
+- Lucas: finish the JavaScript for the add assignment page and the upcoming deadlines page.
+- Marcus: finish the log out page and fix the login and register redirects.

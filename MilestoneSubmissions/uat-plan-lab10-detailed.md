@@ -1,3 +1,5 @@
+> Note: this is the detailed Lab 10 test plan. The tests that were run with users for the final report are in [uat-plan.md](uat-plan.md).
+
 # StudyTrack User Acceptance Test Plan
 
 Team 013-3 (The Enchanters): Marcus Feist, Nate Koo, Lucas Lopes, Nathan Novankham, Krishiv Singh

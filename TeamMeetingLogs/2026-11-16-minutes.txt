@@ -39,4 +39,24 @@ What we need to do
 -Work on the Canvas API
 - AI tool in the study track
 
+Decisions made
+- The AI task breakdown uses the Google Gemini API free tier. The key goes in GEMINI_API_KEY
+  in .env and is never committed.
+- Canvas sync: each student saves their own Canvas access token on a Settings page, and the
+  app stores it encrypted in the users table.
+- Study time is logged per assignment on a Log study time page, so Semester totals reads real
+  study sessions from the database.
+- Krishiv takes the repository cleanup (.gitignore, .env.example) and the README.
 
+Alternatives discussed
+- A paid AI API (not chosen: the team wanted a feature that costs nothing to run).
+- One Canvas token in the server .env for every user (not chosen: each student has their own
+  Canvas account and courses).
+
+Follow-up items (roles and responsibilities)
+- Nathan: Canvas sync with the Settings page; test the AI breakdown with a real Gemini key.
+- Nate: show the real minute total on Semester totals; move the database settings into
+  environment variables for Render.
+- Marcus: Render deployment (#20) and a sign out button.
+- Lucas: move his pages into the shared pages folder and connect them to the API routes.
+- Krishiv: README run and test instructions, and a filled-in .env.example.
